@@ -1,66 +1,58 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import React, { useState } from 'react';
+import { Box, Container, CssBaseline, ThemeProvider, createTheme } from '@mui/material';
+import TopNav from '@/components/TopNav';
+import SecondNav from '@/components/SecondNav';
+// FilterBar is default export
+import FilterBar from '@/components/FilterBar';
+import ProductTable from '@/components/ProductTable';
+import { dummyProducts } from '@/data/dummyData';
+
+const theme = createTheme({
+  typography: {
+    fontFamily: 'Inter, Arial, sans-serif',
+    h5: { fontWeight: 700, color: '#1a1a1a' },
+    subtitle1: { fontWeight: 600, color: '#333' },
+    body1: { fontSize: '0.9rem', color: '#555' },
+    body2: { fontSize: '0.85rem' },
+  },
+  palette: {
+    background: { default: '#f8f9fa' },
+    primary: { main: '#0052cc' },
+    text: { primary: '#2d2d2d', secondary: '#5f6368' },
+  },
+});
 
 export default function Home() {
+  const [filterType, setFilterType] = useState('all'); // 'all', 'certified', 'uncertified'
+
+  // Filter Logic for Cards
+  const displayedProducts = dummyProducts.filter(p => {
+    if (filterType === 'certified') return p.certified;
+    if (filterType === 'uncertified') return !p.certified;
+    return true; // 'all'
+  });
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Box sx={{ minHeight: '100vh', pb: 4 }}>
+        <TopNav />
+        <SecondNav totalCount={dummyProducts.length} />
+
+        <Box sx={{ p: 3 }}>
+          <FilterBar
+            products={dummyProducts}
+            activeFilter={filterType}
+            onFilterChange={setFilterType}
+          />
+
+          <Box sx={{ mt: 2 }}>
+            <ProductTable products={displayedProducts} />
+          </Box>
+        </Box>
+      </Box>
+    </ThemeProvider>
   );
 }
